@@ -1,0 +1,159 @@
+nestJs:
+it tricks to write code in organize way and forces evreyone in team to write in same pattern 
+and makes code easier to test 
+
+
+Nest CLI is a command-line tool for working with NestJS applications.
+
+Think of it like a helper tool that:
+creates files
+runs your project
+generates boilerplate code automatically
+
+----------------------------------------------------------------
+Without CLI ❌
+You would manually create:
+
+folders
+controllers
+services
+modules
+config files
+
+👉 Very time-consuming + error-prone
+
+With CLI ✅
+You just run commands → everything is generated automatically
+creates test, controllers,modules,prividers,guards,etc
+----------------------------------------------------------------------------
+MODULES : 
+In NestJS, a module is a class annotated with the @Module() decorator that serves as a container to organize related components like controllers, providers (services), and other application building blocks.
+Every nestJs app has one root module that module can use other modules which themselves can depends on other modules 
+kind of graph structure 
+appmodule is our root module 
+
+how to create a module in nestJs 
+using CLI:nest generate episodes 
+and episode module file will be created inside episodes folder 
+
+------------------------------------------------
+CONTROLLERS: 
+
+entry point for http reqs, a class that decorated with @Comtroller decorator 
+to create controller inside episodes module
+
+nest generate controller episodes
+
+CLI even adds in controlle rlist inside episodes.module
+
+
+-------------------------------------------
+PROVIDERS: 
+
+even services are part of providers family
+providers have Injectable decorator - they can be injectedin other classes 
+
+ex: episode service 
+nest generate service episodes
+---------------------------
+Dependency Injection :
+
+root module imports topics and episodes, and both import config 
+inside the episodes module we have episode controller and service 
+controller needs to use service class but in nestJs we doesnt create instance of service in controller 
+it injected in controller in nestJs at runtime 
+
+
+to inject a service in the controller is to add a constrcutor to class 
+then add provate parameter of service type 
+and nestJs takes care of creating isntance of teh service and injcted in controller class
+
+create providable class with @Injectable decorator and make sure to declare them in the module and inject them inside the class construtor and nestJs will take care of it 
+
+handlers can call injecting service methods 
+
+
+What if want to inject service from another module ??
+
+nest g service config 
+need to add config service in the exports list then episode module import the configmodule (which is already our initial case) 
+now need to call the config service in construcot of episode controller
+
+------------------------------
+TESTING
+
+CLI has created test files already 
+
+expisodes controller :
+extract controller instance from that test module 
+generated code simply chceks is wiring happened correctly
+
+npm run test 
+
+import all the classes needed like service or any oter class from another module 
+you can pass mock provider instead of actual service 
+
+
+---------------------------------------------
+ERROR HANDLING :
+
+built in support of HTTP 
+can use Http Exception ,Not found(404),Forbudden Exception
+nestJs converts back into readable clear JSOn reponse
+
+
+---------------------------------------------------
+Exception filters 
+
+
+
+-------------------------------------------
+PIPES:
+
+what happens before a root handler is called 
+we shouldnt trust incoming data from clients - instaed  of checking input in handlersnesJS have PIPES
+pipes are useful to validate or transform input data
+
+ParseIntPipe - validate query param present, or is integer 
+
+several built0in pipes can use
+if not found can create custom pipes - create provider class that implement pipe-transform interface 
+
+
+2 libraries - 
+class validator for put ,post req body json validation 
+
+@IsString, @IsBoolean,IsOptional in DTO
+add builtin validtionpipe in @Body decorator 
+
+
+--------------------------------
+GAURDS:
+
+what if we dont even want to accept incoming req int the frst place ,ex:client is not authenticated 
+Access control is critical part in most of applican 
+
+npx nest g guard guard-name
+
+Guard is a class with @Injectable decorator that implemet ad activate interface 
+EX:ApiKeyGuard 
+canActivate method return true for auth acces, false to reject req 
+mthod takes executioncontext as parametr and from that can get req properties 
+
+Apply guard on controller using @UseGaurds decorator means that guard will be accesd for all routes of the controller 
+
+
+-------------------------------------------------------------------------
+| Thing                      | Purpose             |
+| -------------------------- | ------------------- |
+| DTO (`CreateEpisodeDto`)   | Input validation    |
+| Type/Interface (`Episode`) | Internal data shape |
+| Entity (DB model)          | Database structure  |
+
+-----------------------------------------
+| Concern    | Where it goes |
+| ---------- | ------------- |
+| Auth       | Guard         |
+| Validation | Pipe + DTO    |
+| Routing    | Controller    |
+| Logic      | Service       |
